@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TikTok authorization — Toadstool Sports Poster</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #111; }
+    a { color: #0b57d0; }
+    .box { background: #f4f4f4; border: 1px solid #ddd; padding: 0.75rem 1rem; word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; }
+    button { margin-top: 0.5rem; padding: 0.4rem 0.8rem; font: inherit; cursor: pointer; }
+    .err { color: #9b1c1c; }
+    .ok { color: #0b6b2e; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Toadstool Sports Poster</h1>
+  <p id="status">Checking the TikTok authorization response…</p>
+  <noscript><p>JavaScript is required to display the authorization result. You can also copy the <code>code</code> value from this page’s address bar.</p></noscript>
+  <div id="result" class="hidden">
+    <p><strong>Authorization code</strong> (short-lived; use it only to finish connecting this account):</p>
+    <div class="box" id="code-box"></div>
+    <button type="button" id="copy-btn">Copy code</button>
+    <p id="copy-status" class="hidden"></p>
+    <p id="meta"></p>
+  </div>
+  <p>This page is the OAuth callback for the private Toadstool Sports / LearnToToad TikTok posting helper. It does not exchange the code for tokens in the browser. If you reached this page by accident, you can close it.</p>
+  <p><a href="index.html">Back to the TikTok helper</a> · <a href="privacy.html">Privacy Policy</a></p>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var status = document.getElementById("status");
+      var error = params.get("error");
+      var errorDescription = params.get("error_description");
+      var code = params.get("code");
+      var state = params.get("state");
+      var scopes = params.get("scopes");
+
+      if (error) {
+        status.className = "err";
+        status.textContent = "Authorization did not complete: " + error +
+          (errorDescription ? " — " + errorDescription : "");
+        return;
+      }
+
+      if (!code) {
+        status.textContent = "No authorization code was returned. If you were signing in with TikTok, go back and try the authorize link again.";
+        return;
+      }
+
+      status.className = "ok";
+      status.textContent = "Authorization successful. You can close this window after the code has been copied for the token exchange.";
+      document.getElementById("result").classList.remove("hidden");
+      document.getElementById("code-box").textContent = code;
+
+      var bits = [];
+      if (scopes) bits.push("Granted scopes: " + scopes);
+      if (state) bits.push("State: " + state);
+      document.getElementById("meta").textContent = bits.join(" · ");
+
+      var copyBtn = document.getElementById("copy-btn");
+      var copyStatus = document.getElementById("copy-status");
+      copyBtn.addEventListener("click", function () {
+        function done(ok) {
+          copyStatus.classList.remove("hidden");
+          copyStatus.textContent = ok ? "Copied." : "Copy failed — select the code above and copy it manually.";
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(function () { done(true); }).catch(function () { done(false); });
+        } else {
+          done(false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
